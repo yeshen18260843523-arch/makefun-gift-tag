@@ -1,33 +1,35 @@
-"""A gift tag written by the ladder that survived hanging the lights."""
-
+"""A gift tag signed by the household object nobody thanks."""
 from pathlib import Path
 
-TAG_TEXT = "To: Dad. From: the ladder. Sorry about the lights, the gutter, and pretending I was sturdy."
-TAG_LIMIT = 120
-REQUIRED_WORDS = ("Dad", "ladder", "lights")
+RUG_HIDDEN_CONFESSION = (
+    "To: Mom. From: the extension cord you hid under the rug in 2018, "
+    "warm, still blinking, still waiting for an apology."
+)
+TAG_CEILING = 120
+OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def check_tag(text: str) -> None:
-    if len(text) > TAG_LIMIT:
-        raise ValueError(f"gift tag is {len(text)} chars, limit is {TAG_LIMIT}")
-    missing = [word for word in REQUIRED_WORDS if word not in text]
-    if missing:
-        raise ValueError(f"gift tag missing required words: {missing}")
+def inspect_tag(tag: str) -> str:
+    """Check the tag keeps its label shape and stays one physical line."""
+    if not tag.startswith("To: "):
+        raise ValueError("gift tag must open with a recipient")
+    if " From: " not in tag:
+        raise ValueError("gift tag must name its unlikely sender")
+    if "\n" in tag or "\r" in tag:
+        raise ValueError("gift tag must fit on a single line")
+    if len(tag) > TAG_CEILING:
+        raise ValueError(f"gift tag is {len(tag)} characters; limit is {TAG_CEILING}")
+    if len(tag) < 100:
+        raise ValueError("gift tag needs enough detail to land the joke")
+    if tag != tag.strip() or not tag.endswith("."):
+        raise ValueError("gift tag must be trimmed and end with a full stop")
+    return tag
 
-
-def deliver_tag() -> Path:
-    check_tag(TAG_TEXT)
-    primary = Path("/output/entry.txt")
-    try:
-        primary.parent.mkdir(parents=True, exist_ok=True)
-        primary.write_text(TAG_TEXT, encoding="utf-8")
-        return primary
-    except OSError:
-        fallback = Path(__file__).with_name("entry.txt")
-        fallback.write_text(TAG_TEXT, encoding="utf-8")
-        return fallback
+def leave_under_tree() -> None:
+    tag = inspect_tag(RUG_HIDDEN_CONFESSION)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(tag, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    written_to = deliver_tag()
-    print(f"gift-tag: {len(TAG_TEXT)} chars -> {written_to}")
+    leave_under_tree()
